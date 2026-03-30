@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwiftShare - File Transfer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Inter',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#eff6ff,#f0f9ff);
+padding:40px 8%;
+min-height:100vh;
+}
+
+.container{
+max-width:900px;
+margin:0 auto;
+}
+
+.header{
+text-align:center;
+margin-bottom:40px;
+}
+
+.header h1{
+font-size:42px;
+font-weight:800;
+color:#111827;
+margin-bottom:10px;
+}
+
+.header p{
+font-size:18px;
+color:#6b7280;
+}
+
+.tabs{
+display:flex;
+gap:10px;
+margin-bottom:30px;
+border-bottom:2px solid #e5e7eb;
+}
+
+.tab{
+padding:12px 24px;
+background:none;
+border:none;
+font-size:16px;
+font-weight:600;
+color:#6b7280;
+cursor:pointer;
+border-bottom:3px solid transparent;
+transition:all 0.3s ease;
+}
+
+.tab.active{
+color:#3b82f6;
+border-bottom-color:#3b82f6;
+}
+
+.tab-content{
+display:none;
+}
+
+.tab-content.active{
+display:block;
+}
+
+.upload-section{
+background:white;
+padding:40px;
+border-radius:16px;
+box-shadow:0 4px 6px rgba(0,0,0,0.07);
+margin-bottom:30px;
+}
+
+.upload-area{
+border:2px dashed #d1d5db;
+border-radius:12px;
+padding:60px 20px;
+text-align:center;
+transition:all 0.3s ease;
+cursor:pointer;
+}
+
+.upload-area:hover{
+border-color:#3b82f6;
+background:#f8fafc;
+}
+
+.upload-area.dragover{
+border-color:#3b82f6;
+background:#eff6ff;
+}
+
+.upload-icon{
+font-size:48px;
+margin-bottom:20px;
+}
+
+.upload-text{
+font-size:18px;
+color:#374151;
+margin-bottom:10px;
+}
+
+.upload-subtext{
+font-size:14px;
+color:#6b7280;
+}
+
+.file-input{
+display:none;
+}
+
+.upload-btn{
+background:#3b82f6;
+color:white;
+border:none;
+padding:14px 28px;
+border-radius:8px;
+font-size:16px;
+font-weight:600;
+cursor:pointer;
+margin-top:20px;
+transition:all 0.3s ease;
+}
+
+.upload-btn:hover{
+background:#2563eb;
+transform:translateY(-2px);
+}
+
+.code-box{
+background:#f8fafc;
+border:2px solid #e5e7eb;
+border-radius:12px;
+padding:30px;
+text-align:center;
+margin-top:30px;
+display:none;
+}
+
+.code-box.show{
+display:block;
+}
+
+.code-label{
+font-size:14px;
+color:#6b7280;
+margin-bottom:10px;
+text-transform:uppercase;
+letter-spacing:1px;
+}
+
+.code{
+font-size:32px;
+font-weight:800;
+color:#111827;
+letter-spacing:2px;
+margin-bottom:20px;
+}
+
+.code-instructions{
+font-size:14px;
+color:#6b7280;
+line-height:1.6;
+}
+
+.copy-btn{
+background:#10b981;
+color:white;
+border:none;
+padding:10px 20px;
+border-radius:6px;
+font-size:14px;
+font-weight:600;
+cursor:pointer;
+margin-top:15px;
+transition:all 0.3s ease;
+}
+
+.copy-btn:hover{
+background:#059669;
+}
+
+.receive-section{
+background:white;
+padding:40px;
+border-radius:16px;
+box-shadow:0 4px 6px rgba(0,0,0,0.07);
+}
+
+.code-input-group{
+margin-bottom:30px;
+}
+
+.code-input-group label{
+display:block;
+font-size:16px;
+font-weight:600;
+color:#374151;
+margin-bottom:10px;
+}
+
+.code-input{
+width:100%;
+padding:16px;
+border:2px solid #e5e7eb;
+border-radius:8px;
+font-size:18px;
+font-weight:600;
+letter-spacing:2px;
+text-align:center;
+text-transform:uppercase;
+transition:border-color 0.3s ease;
+}
+
+.code-input:focus{
+outline:none;
+border-color:#3b82f6;
+}
+
+.receive-btn{
+background:#3b82f6;
+color:white;
+border:none;
+padding:14px 28px;
+border-radius:8px;
+font-size:16px;
+font-weight:600;
+cursor:pointer;
+width:100%;
+transition:all 0.3s ease;
+}
+
+.receive-btn:hover{
+background:#2563eb;
+transform:translateY(-2px);
+}
+
+.file-info{
+background:#f8fafc;
+border:2px solid #e5e7eb;
+border-radius:12px;
+padding:30px;
+text-align:center;
+margin-top:30px;
+display:none;
+}
+
+.file-info.show{
+display:block;
+}
+
+.file-name{
+font-size:18px;
+font-weight:600;
+color:#374151;
+margin-bottom:10px;
+}
+
+.file-type{
+font-size:14px;
+color:#6b7280;
+}
+
+.success-message{
+background:#10b981;
+color:white;
+padding:16px;
+border-radius:8px;
+text-align:center;
+margin-top:20px;
+display:none;
+font-weight:600;
+}
+
+.success-message.show{
+display:block;
+}
+
+.error-message{
+background:#ef4444;
+color:white;
+padding:16px;
+border-radius:8px;
+text-align:center;
+margin-top:20px;
+display:none;
+font-weight:600;
+}
+
+.error-message.show{
+display:block;
+}
+
+.back-link{
+color:#3b82f6;
+text-decoration:none;
+font-weight:600;
+display:inline-flex;
+align-items:center;
+gap:8px;
+transition:color 0.3s ease;
+}
+
+.back-link:hover{
+color:#2563eb;
+}
+
+@media (max-width:768px){
+.header h1{
+font-size:32px;
+}
+
+.tabs{
+flex-wrap:wrap;
+}
+
+.tab{
+flex:1;
+min-width:120px;
+text-align:center;
+}
+
+.upload-section, .receive-section{
+padding:30px 20px;
+}
+
+.upload-area{
+padding:40px 20px;
+}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<div class="header">
+<h1>🚀 SwiftShare Transfer</h1>
+<p>Share files instantly with secure codes. No login required!</p>
+</div>
+
+<div class="tabs">
+<button class="tab active" onclick="switchTab('upload')">📤 Upload File</button>
+<button class="tab" onclick="switchTab('receive')">📥 Receive File</button>
+</div>
+
+<div id="upload" class="tab-content active">
+<div class="upload-section">
+<div class="upload-area" onclick="document.getElementById('uploadFile').click()" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+<div class="upload-icon">📁</div>
+<div class="upload-text">Drop your file here or click to browse</div>
+<div class="upload-subtext">Supports all file types • Max 50MB</div>
+<input type="file" id="uploadFile" class="file-input" onchange="handleFileSelect(event)">
+<button class="upload-btn" onclick="document.getElementById('uploadFile').click()">Choose File</button>
+</div>
+
+<div class="code-box" id="uploadCodeBox">
+<div class="code-label">Your Share Code</div>
+<div class="code" id="generatedCode"></div>
+<div class="code-instructions">
+Share this 10-character code with anyone to let them download your file.<br>
+The file will be available for <strong>7 days</strong>.
+</div>
+<button class="copy-btn" onclick="copyCode()">📋 Copy Code</button>
+</div>
+</div>
+</div>
+
+<div id="receive" class="tab-content">
+<div class="receive-section">
+<div class="code-input-group">
+<label for="receiveCode">Enter Share Code:</label>
+<input type="text" id="receiveCode" class="code-input" placeholder="Enter 10-character code..." maxlength="10">
+</div>
+
+<button class="receive-btn" onclick="receiveFile()">📥 Download File</button>
+
+<div class="file-info" id="fileInfo">
+<div class="file-name" id="fileNameDisplay">document.pdf</div>
+<div class="file-type" id="fileTypeDisplay">PDF Document • 2.5 MB</div>
+</div>
+
+<div class="success-message" id="successMessage">
+✅ File downloaded successfully!
+</div>
+
+<div class="error-message" id="errorMessage">
+❌ File not found or code expired
+</div>
+</div>
+</div>
+
+<div style="text-align:center;margin-top:40px;">
+<a href="index.html" class="back-link">⬅ Back to Home</a>
+</div>
+
+</div>
+
+<script>
+// Server-side file storage - no more client-side storage issues!
+
+function switchTab(tabName) {
+  // Hide all tabs
+  document.querySelectorAll('.tab-content').forEach(tab => {
+    tab.classList.remove('active');
+  });
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.classList.remove('active');
+  });
+
+  // Show selected tab
+  document.getElementById(tabName).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function handleDragOver(event) {
+  event.preventDefault();
+  event.currentTarget.classList.add('dragover');
+}
+
+function handleDragLeave(event) {
+  event.currentTarget.classList.remove('dragover');
+}
+
+function handleDrop(event) {
+  event.preventDefault();
+  event.currentTarget.classList.remove('dragover');
+  
+  const files = event.dataTransfer.files;
+  if (files.length > 0) {
+    document.getElementById('uploadFile').files = files;
+    handleFileSelect({ target: { files: files } });
+  }
+}
+
+function handleFileSelect(event) {
+  const file = event.target.files[0];
+  if (file) {
+    // Auto-upload when file is selected
+    uploadFile();
+  }
+}
+
+function uploadFile() {
+  const file = document.getElementById("uploadFile").files[0];
+  if (!file) {
+    alert("Please select a file");
+    return;
+  }
+
+  // Show loading state
+  const uploadBtn = document.querySelector('.upload-btn');
+  const originalText = uploadBtn.textContent;
+  uploadBtn.textContent = '⏳ Uploading...';
+  uploadBtn.disabled = true;
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  fetch('/api/upload-transfer', {
+    method: 'POST',
+    body: formData
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      document.getElementById("generatedCode").textContent = data.code;
+      document.getElementById("uploadCodeBox").classList.add('show');
+      
+      // Store in local storage as backup
+      localStorage.setItem('transferCode', data.code);
+      localStorage.setItem('transferFileName', file.name);
+    } else {
+      alert('Upload failed: ' + data.message);
+    }
+  })
+  .catch(err => {
+    console.error('Upload error:', err);
+    alert('Upload failed. Please try again.');
+  })
+  .finally(() => {
+    // Reset button state
+    uploadBtn.textContent = originalText;
+    uploadBtn.disabled = false;
+  });
+}
+
+function receiveFile() {
+  const code = document.getElementById("receiveCode").value.toUpperCase().trim();
+
+  if (!code) {
+    alert("Please enter a code");
+    return;
+  }
+
+  if (code.length !== 10) {
+    alert("Please enter a valid 10-character code");
+    return;
+  }
+
+  // Hide previous messages
+  document.getElementById("successMessage").classList.remove('show');
+  document.getElementById("errorMessage").classList.remove('show');
+
+  // Check if file exists first
+  fetch(`/api/file-info/${code}`)
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      // File exists, proceed with download
+      window.location.href = `/api/retrieve-file/${code}`;
+    } else {
+      // Show specific error message
+      document.getElementById("errorMessage").textContent = `❌ ${data.message}`;
+      document.getElementById("errorMessage").classList.add('show');
+    }
+  })
+  .catch(err => {
+    console.error('Error checking file:', err);
+    document.getElementById("errorMessage").textContent = "❌ Error checking file. Please try again.";
+    document.getElementById("errorMessage").classList.add('show');
+  });
+}
+
+function copyCode() {
+  const code = document.getElementById("generatedCode").textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.textContent = "✅ Copied!";
+    setTimeout(() => {
+      btn.textContent = originalText;
+    }, 2000);
+  });
+}
+
+// Check for stored code on page load (but don't show automatically)
+window.addEventListener('load', () => {
+  const storedCode = localStorage.getItem('transferCode');
+  const storedFileName = localStorage.getItem('transferFileName');
+  
+  // Only show code box if there's a valid stored code
+  if (storedCode && storedCode.length === 10) {
+    document.getElementById("generatedCode").textContent = storedCode;
+    // Don't automatically show the code box - user should upload fresh
+    // document.getElementById("uploadCodeBox").classList.add('show');
+  }
+  
+  // Clear any stored code to ensure fresh uploads
+  localStorage.removeItem('transferCode');
+  localStorage.removeItem('transferFileName');
+});
+</script>
+
+</body>
+</html>
